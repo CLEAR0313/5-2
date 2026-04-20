@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>相性診断</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    max-width: 500px;
+    margin: auto;
+}
+h2 {
+    text-align: center;
+}
+button {
+    padding: 10px;
+    margin-top: 10px;
+    width: 100%;
+    font-size: 16px;
+}
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+.cta {
+    background-color: #ff4d6d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+.warning {
+    color: red;
+    font-size: 14px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>💘 相性診断</h2>
+
+<label>あなたの生年月日</label>
+<input type="date" id="user">
+
+<label>相手の生年月日</label>
+<input type="date" id="partner">
+
+<button onclick="diagnose()">診断する</button>
+
+<div id="result"></div>
+
+<script>
+// 十干
+const stems = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+// 五行
+const elements = ["木","木","火","火","土","土","金","金","水","水"];
+// 十二支
+const branches = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+
+// 日数→干支（簡易）
+function getStemBranch(date){
+    const d = new Date(date);
+    const days = Math.floor(d.getTime() / (1000*60*60*24));
+    const stem = stems[days % 10];
+    const branch = branches[days % 12];
+    const element = elements[days % 10];
+    return {stem, branch, element};
+}
+
+// 相性（簡易）
+function getCompatibility(e1, e2){
+    if(e1 === e2) return "似た者同士で安心感のある関係";
+    if((e1==="木"&&e2==="火")||(e1==="火"&&e2==="土")||(e1==="土"&&e2==="金")||(e1==="金"&&e2==="水")||(e1==="水"&&e2==="木")){
+        return "相性良好、自然に惹かれる関係";
+    }
+    return "価値観の違いが刺激になる関係";
+}
+
+// 通変星（簡易ロジック版）
+function getTsuhensei(element){
+    const map = {
+        "木":"比肩",
+        "火":"食神",
+        "土":"偏財",
+        "金":"正官",
+        "水":"印綬"
+    };
+    return map[element];
+}
+
+function diagnose(){
+    const user = document.getElementById("user").value;
+    const partner = document.getElementById("partner").value;
+
+    if(!user || !partner){
+        alert("日付を入力してください");
+        return;
+    }
+
+    const u = getStemBranch(user);
+    const p = getStemBranch(partner);
+
+    const compatibility = getCompatibility(u.element, p.element);
+
+    document.getElementById("result").innerHTML = `
+    <div class="result-box">
+    <h3>🔮 診断結果</h3>
+
+    <p>あなたの干支：${u.stem}${u.branch}</p>
+    <p>相手の干支：${p.stem}${p.branch}</p>
+
+    <p>あなたの属性：${u.element}</p>
+    <p>相手の属性：${p.element}</p>
+
+    <p><b>現在の相性：</b>${compatibility}</p>
+
+    <p>あなたの通変星：${getTsuhensei(u.element)}</p>
+
+    <hr>
+
+    <p class="warning">※この結果は簡易診断の一部です</p>
+
+    <p><b>
+    実はこの相性にはまだ見えていない重要な要素があります…<br>
+    相手の本音・今後の展開・復縁の可能性は個別鑑定で詳しくわかります
+    </b></p>
+
+    <button class="cta" onclick="goToApp()">
+    今すぐ鑑定師に相談する
+    </button>
+
+    </div>
+    `;
+}
+
+// CTA遷移
+function goToApp(){
+    window.location.href = "https://あなたのアプリURL";
+}
+</script>
+
+</body>
+</html>
